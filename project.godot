@@ -11,8 +11,15 @@ config_version=5
 [application]
 
 config/name="Runl"
+run/main_scene="uid://cjs2851en71n8"
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/icon="res://icon.svg"
+
+[layer_names]
+
+3d_physics/layer_2="Player"
+3d_physics/layer_3="Floor"
+3d_physics/layer_4="Wall"
 
 [physics]
 
