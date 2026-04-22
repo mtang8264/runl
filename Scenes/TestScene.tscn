@@ -16,7 +16,31 @@ size = Vector3(1, 5, 10)
 
 [node name="Node3D" type="Node3D" unique_id=899642831]
 
+[node name="MainLight" type="DirectionalLight3D" parent="." unique_id=1466201884]
+transform = Transform3D(0.46310773, 0.64765465, -0.60504115, -0.13925558, 0.72735006, 0.67198944, 0.87529373, -0.22694819, 0.42703092, 0, 0, 0)
+light_energy = 4.0
+light_cull_mask = 4294967293
+shadow_enabled = true
+shadow_opacity = 0.75
+
+[node name="CounterLight" type="DirectionalLight3D" parent="MainLight" unique_id=959295993]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+light_energy = 0.95
+light_cull_mask = 4294967293
+shadow_opacity = 0.55
+
+[node name="PlayerLight" type="DirectionalLight3D" parent="MainLight" unique_id=1220430048]
+layers = 2
+light_cull_mask = 4294966274
+shadow_caster_mask = 4294966274
+
+[node name="PlayerCounterLight" type="DirectionalLight3D" parent="MainLight/PlayerLight" unique_id=1087252517]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+light_energy = 0.1
+light_cull_mask = 4294966274
+
 [node name="Player" parent="." unique_id=1343433042 instance=ExtResource("1_b5ayd")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4312077, 0, 0)
 
 [node name="Floor" type="MeshInstance3D" parent="." unique_id=1430766742]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
@@ -27,10 +51,6 @@ collision_layer = 5
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor/FloorCollision" unique_id=145945529]
 shape = SubResource("BoxShape3D_b5ayd")
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1466201884]
-transform = Transform3D(0.46310773, 0.64765465, -0.60504097, -0.13925558, 0.72735006, 0.67198944, 0.87529373, -0.22694819, 0.42703098, 0, 0, 0)
-shadow_enabled = true
 
 [node name="Wall" type="MeshInstance3D" parent="." unique_id=432703447]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6488943, 2.5, 0)
