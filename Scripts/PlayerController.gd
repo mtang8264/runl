@@ -23,12 +23,16 @@ var cam_collision_mask : int = 0b1111111111111100
 ## The Camera3D which follows camera_pivot and moves backwards to get the correct view.
 @onready var camera: Camera3D = find_child("PlayerCamera")
 
+@onready var visual_dummy: Node3D = find_child("VisualLookAtDummy")
+@onready var visual: VisualInstance3D = find_child("Player")
+
 const SPEED = 5.0
 const JUMP_VELOCITY = 4.5
 
 func _process(delta: float) -> void:
 	_camera_look()
 	_movement_check(delta)
+	_rotate_to_movement()
 
 func _physics_process(delta: float) -> void:
 	move_and_slide()
@@ -66,7 +70,12 @@ func _movement_check(delta: float) -> void:
 ## Clamps the player's movement based on the max speed.
 func _movement_clamp() -> void:
 	velocity = velocity.limit_length(move_max_speed)
-	
+
+## Makse the Visual Instance element of the player look in the direction it is moving.
+func _rotate_to_movement() -> void:
+	if velocity.length() > 0:
+		visual.look_at(global_position + velocity)
+
 ## Rotates the camera pivot based on the player's input
 ##
 ## Rotates the camera pivot around the X and Y axis to allow for vertical and horizontal looking
