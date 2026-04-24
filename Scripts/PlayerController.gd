@@ -1,5 +1,8 @@
 extends CharacterBody3D
 
+@export_category("Player Movement")
+@export var movement_speed_max := 5.0
+
 @export_category("Camera Movement")
 ## The collision mask used when checking how far back the camera can move.
 var cam_collision_mask : int = 0b1111111111111100
@@ -23,11 +26,27 @@ const JUMP_VELOCITY = 4.5
 
 func _process(delta: float) -> void:
 	_camera_look()
+	_movement_check()
 
 func _physics_process(delta: float) -> void:
+	move_and_slide()
+	
 	var space_state = get_world_3d().direct_space_state
 	_camera_physics_check(space_state)
-	pass
+
+func _movement_check() -> void:
+	## The Y rotation of the camera pivot which will influence the direction of movement.
+	var rot = camera_pivot.global_rotation.y
+	## The input vector for movement control. X is left to right, Y is forward to backward.
+	var vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+	## The input vector translated into a vector3 form.
+	var v3 = Vector3(vector.x, 0, vector.y)
+	# Rotates the vector3 around the Y axis based on the camera pivot rotation.
+	v3 = v3.rotated(Vector3(0,1,0), rot)
+	# Applies movement.
+	velocity += v3 * movement_speed_max
+	# Deadens movement.
+	velocity = velocity * 0.5
 
 ## Rotates the camera pivot based on the player's input
 ##
