@@ -1,7 +1,9 @@
 extends CharacterBody3D
 
 @export_category("Player Movement")
-@export var movement_speed_max := 5.0
+@export var move_acceleration := 10.0
+@export var move_max_speed := 5.0
+@export var move_decceleration := 20.0
 
 @export_category("Camera Movement")
 ## The collision mask used when checking how far back the camera can move.
@@ -26,7 +28,7 @@ const JUMP_VELOCITY = 4.5
 
 func _process(delta: float) -> void:
 	_camera_look()
-	_movement_check()
+	_movement_check(delta)
 
 func _physics_process(delta: float) -> void:
 	move_and_slide()
@@ -34,20 +36,37 @@ func _physics_process(delta: float) -> void:
 	var space_state = get_world_3d().direct_space_state
 	_camera_physics_check(space_state)
 
-func _movement_check() -> void:
+## Checks if the player should be moving.
+func _movement_check(delta: float) -> void:
 	## The Y rotation of the camera pivot which will influence the direction of movement.
 	var rot = camera_pivot.global_rotation.y
 	## The input vector for movement control. X is left to right, Y is forward to backward.
 	var vector = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 	## The input vector translated into a vector3 form.
-	var v3 = Vector3(vector.x, 0, vector.y)
+	var move_dir = Vector3(vector.x, 0, vector.y)
 	# Rotates the vector3 around the Y axis based on the camera pivot rotation.
-	v3 = v3.rotated(Vector3(0,1,0), rot)
+	move_dir = move_dir.rotated(Vector3(0,1,0), rot)
 	# Applies movement.
-	velocity += v3 * movement_speed_max
-	# Deadens movement.
-	velocity = velocity * 0.5
+	velocity += move_dir * move_acceleration * delta
+	
+	# Deaden velocity if no input is being made.
+	if vector.length() == 0.0:
+		## The value which is used to deaden the velocity.
+		##
+		## Starts by getting the normalized negative of the current velocity.
+		## Then multiplies it by delta.
+		## Then it is multiplied by the velocity length divided by the max move speed. This means that it deadens less as the player slows to avoid overshooting zero.
+		var deaden = -1 * velocity.normalized() * move_decceleration * delta * (velocity.length() / move_max_speed)
+		velocity += deaden
+		if velocity.length() <= 0.01:
+			velocity = Vector3.ZERO
+	
+	_movement_clamp()
 
+## Clamps the player's movement based on the max speed.
+func _movement_clamp() -> void:
+	velocity = velocity.limit_length(move_max_speed)
+	
 ## Rotates the camera pivot based on the player's input
 ##
 ## Rotates the camera pivot around the X and Y axis to allow for vertical and horizontal looking
